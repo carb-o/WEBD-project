@@ -9,7 +9,7 @@
 | Primary persona | Darren, 19, support level **Guided** |
 | CRUD entity | `SafetyCheck` |
 | External services (all free) | Telegram Bot API, Gmail API, Tesseract OCR, Google Safe Browsing API, VirusTotal API (free tier), APScheduler |
-| Version / date | v0.7, 13 Dec 2026 (save on verdict, ScamRule table, pinning, setup helper actor, extra journey row). v0.6, 13 Dec 2026 (Ask my helper goes to 3O and 1O, Figma screen map; log-in is owned by UC-04). v0.5, 10 Dec (teacher feedback: users who start in the Telegram bot stay in the chat). v0.4, 9 Dec: rubric review fixes |
+| Version / date | v0.7, 13 Dec 2026 (A7 scoring table and E11 after Manas's peer review, save on verdict, ScamRule table, pinning, setup helper actor, extra journey row). v0.6, 13 Dec 2026 (Ask my helper goes to 3O and 1O, Figma screen map; log-in is owned by UC-04). v0.5, 10 Dec (teacher feedback: users who start in the Telegram bot stay in the chat). v0.4, 9 Dec: rubric review fixes |
 
 > **Changes on 10 Dec 2026 (teacher feedback):** if the user is already in the Telegram bot, it is easier for them to stay in that chat than to move to the website. The bot now gives the full answer in the chat, adds **Mark as safe** on Be careful results, and lets the user view, rename and delete checks there too (8, 11a to 11c, BR11, new Figma screens 1N to 1T). The website stays for setup, connecting Gmail, the full history and admin rules.
 
@@ -85,7 +85,7 @@ Any one of these:
 4. System matches the Telegram chat to the user's account. Unknown chats get a "Please link your account first" reply.
 5. System extracts any URLs and runs the local rules (suspicious domain endings, misspelled brands, shortened links, requests for Singpass, OTP, bank or IC details, "pay first" or urgency words).
 6. System sends each URL (never the message text) to Google Safe Browsing and VirusTotal, using a 24-hour cache so the same URL is not looked up twice.
-7. System combines the results into a risk level: **Stop** if either API flags the URL or a high-risk rule matches, **Be careful** if only lower-risk rules match, otherwise **Safe**.
+7. System combines the results into a risk level using the scoring table below: **Stop** if either API flags the URL or a high-risk rule matches, **Be careful** if only lower-risk rules match, otherwise **Safe** (shown as "No known problems found").
 8. System saves the `SafetyCheck` (`source` telegram, `decision` empty), then the bot replies in the chat, using the user's support level:
    - ✅ "No known problems found. If someone asks for money or passwords, check again."
    - ⚠️ "Be careful. [one reason]"
@@ -95,6 +95,19 @@ Any one of these:
 9. User taps a button.
 10. System records the decision on the saved check. If the user never taps a button, the check stays saved with no decision, so it still appears in **My checks** and is re-checked (11d).
 11. Bot replies "Good choice!" if the user chose **OK, I won't tap it** or **Ask my helper**.
+
+**How A7 scores a message.** Each rule that matches adds its weight. The admin can change rules and weights (11e).
+
+| Rule (A5, A6) | Example | Weight | On its own gives |
+| --- | --- | --- | --- |
+| Safe Browsing or VirusTotal flags the link (A6) | A known phishing page | High | Stop |
+| Asks for Singpass, OTP, bank or IC details | "Send me your OTP to claim the prize" | High (2) | Stop |
+| Misspelled brand in the link | `dbs-paylah-secure.xyz` | High (2) | Stop |
+| Shortened link only | `bit.ly/3xYz` | Low (1) | Be careful |
+| Strange domain ending | `.xyz`, `.top` | Low (1) | Be careful |
+| Urgency or "pay first" words | "Act now", "pay the deposit first" | Low (1) | Be careful |
+
+Total score: 0 = No known problems found, 1 = Be careful, 2 or more = Stop. So two lower-risk rules together (for example a shortened link plus "act now") give Stop. If an API flags the link, the result is Stop whatever the score.
 
 ## 9. Main flow B: automatic Gmail scan (Create)
 
@@ -179,6 +192,7 @@ A separate APScheduler job runs once a day and deletes unpinned checks older tha
 | E8 | 11d | Server was off when a re-check was due | APScheduler runs the missed job once when the server starts (coalesce on) |
 | E9 | A8 | Bot reply fails (Telegram API error or the user blocked the bot) | Save the check anyway and show the result as a card on the website home screen next time the user logs in |
 | E10 | 11e | Admin enters a keyword rule that is empty or already exists | Show "This rule is empty or already in the list" and do not save |
+| E11 | A9 | User taps **Ask my helper** but has no helper set up (UC-03 E2), or no helper answers within 30 minutes (UC-03 E4). This matters most for Learning users, who never get a continue button on Stop | Keep the Stop warning. Show "Don't tap the link. Call 1799 ScamShield for help." with a **Call 1799** button (`tel:` link) and **Set up a helper** (UC-02). The bot shows the same text and buttons. Same handling as UC-03 E2 and E4 and UC-04 section 4 (Feature 3 screen 3S) |
 
 ## 14. Business rules
 
@@ -300,7 +314,7 @@ CONSTRAINTS:
 DATA MODEL: SafetyCheck(id, user_id, source, content, label, risk_level, reason_codes, api_results, decision, user_verdict, pinned, flagged_later, last_rechecked_at, created_at, updated_at); GmailConnection(id, user_id, refresh_token_encrypted, last_history_id, connected_at, active); UrlCache(url_hash, safe_browsing_result, virustotal_result, checked_at); ScamRule(id, rule_type, words, risk_level, reason_text, created_at, updated_at).
 ROUTES: POST /telegram/webhook, GET /checks/new, POST /checks, POST /checks/screenshot, GET /gmail/connect, GET /gmail/callback, POST /gmail/disconnect, GET /checks, GET /checks/<id>, GET|POST /checks/<id>/edit, POST /checks/<id>/delete, POST /checks/<id>/pin, GET|POST /admin/rules, POST /admin/rules/<id>/edit, POST /admin/rules/<id>/delete.
 CLASSES: Checker base class with KeywordChecker, SafeBrowsingChecker and VirusTotalChecker subclasses; CheckResult; RiskScorer combines a list of checkers; SafetyCheck model with rename, mark_verdict, record_decision and to_bot_text (section 16a).
-FLOWS: Follow main flows A and B, sections 10a-10c and 11a-11e, alternate flows A1-A7 and exception flows E1-E10 from this document. Users log in through UC-04 (Feature 4). Ask my helper opens Feature 3's help request with the check attached.
+FLOWS: Follow main flows A and B, sections 10a-10c and 11a-11e, alternate flows A1-A7 and exception flows E1-E11 from this document. Users log in through UC-04 (Feature 4). Ask my helper opens Feature 3's help request with the check attached.
 OUTPUT WANTED: Low-fidelity mobile wireframes (390 x 844) for the website and mock-ups of the Telegram bot chat, one screen per step, labelled 1A, 1B, and so on: (1) Telegram chat showing a forwarded message and the bot's Stop reply with Tell me why / OK, I won't tap it / Ask my helper; (2) the Tell me why reasons; (3) the 5-second pause and I understand, continue; (4) website home with the big Check button, Check a picture and Other ways to check; (5) results for Safe, Be careful and Stop at the Guided level; (6) My checks list with source icons; (7) check detail with Edit and Delete; (8) delete confirmation; (9) Gmail connect consent; (10) the "now known as a trick" alert card; (11) error screens for E1, E2, E3 and A7; (12) bot chat screens for Be careful with Mark as safe, Ask my helper, /history, rename and delete, all inside the chat; (13) the admin scam rules page with the E10 error. Use large tap targets, one short sentence per screen, pictures beside every risk word, and no blaming words. After the screens, list which step or flow ID each screen covers.
 ```
 
@@ -328,7 +342,7 @@ OUTPUT WANTED: Low-fidelity mobile wireframes (390 x 844) for the website and mo
 | 1E | Edit: rename, This was a scam or This was OK, ScamShield link | 11b, A5 |
 | 1F | Delete pop-up | 11c |
 | 1G | "Now known as a trick" banner | 11d |
-| 1H | How a link is checked (diagram) | A5 to A7, 11d |
+| 1H | How a link is checked (diagram) | A5 to A7 and the scoring table, 11d |
 | 1I | Bot: forward, Stop | A1 to A8 |
 | 1J | Bot: Tell me why | A8 (Guided) |
 | 1J2 | Bot: Tell me why for the bank email | B6, A8 |
@@ -348,4 +362,5 @@ OUTPUT WANTED: Low-fidelity mobile wireframes (390 x 844) for the website and mo
 | 1Y | Website errors: E1, E2, E3 (Checked partly), A7, and "I read: …" after a screenshot | E1, E2, E3, A7, 10a-2 |
 | 1Z | Bot errors: chat not linked, email checking is off | E5, E7 |
 | 1AA | Admin: scam rules | 11e, E10 |
+| 3S (Feature 3) | No helper yet: call 1799 or set up a helper | E11 |
 | 4J, 4K, 4L, 4Q, 4R (Feature 4) | Log in, wrong password, forgot password, log in with PIN, forgot PIN | UC-04 (log-in is owned by Feature 4) |

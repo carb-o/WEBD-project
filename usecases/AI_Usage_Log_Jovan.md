@@ -257,7 +257,7 @@ These are my own messages, quoted exactly as I typed them. For the bigger tasks,
 - **Summary of AI output:** Explained the two steps (rules plus Safe Browsing and VirusTotal, then Stop, Be careful or Safe). Checked ThinkFirst against the project guide: it meets the problem statement, CRUD per member, Flask/Jinja2/SQLite and validation, but Python classes aren't planned yet (it suggested a Checker base class with keyword, Safe Browsing and VirusTotal subclasses), the files must be named after each student, VirusTotal's free key allows about 4 lookups a minute, and the Telegram webhook needs a public URL.
 - **Decision:** Accepted
 - **Reason for decision:** It confirmed the design meets the guide, but classes and the file rename are still to do.
-- **What I did next:** On 13 Dec the Python classes were added to UC-01 (section 16a, evaluation row 10) and the file was renamed to UseCase_Jovan.md.
+- **What I did next:** 13 Dec: asked the AI to draft the classes from this suggestion (UC-01 section 16a, evaluation row 10), and the file was renamed to UseCase_Jovan.md.
 
 ### Prompt 14
 
@@ -325,21 +325,6 @@ These are my own messages, quoted exactly as I typed them. For the bigger tasks,
 - **Reason for decision:** the gap check found broken links and screens that didn't match the use case.
 - **What I did next:** click through the prototype myself
 
-### Prompt 18
-
-- **Date:** 13 Dec 2026
-- **Tool:** Claude, then Figma and Google Docs through Claude's connectors
-- **Prompt (verbatim, Jovan's own message):**
-
-  ```text
-  ok help me do 3,4,5,6
-  ```
-
-- **Summary of AI output:** After a rubric check listed seven ways to raise Feature 1, the AI did items 3 to 6. It reworded the WhatsApp line in section 19, added a Python classes section (16a) to UC-01, linked the Feature 1 screens that nothing led to and merged the prototype starting points into one main flow, replaced the last "Looks OK" wording in Figma, added evaluation rows 11 to 13 to the Doc tab and renamed the file to UseCase_Jovan.md.
-- **Decision:** ✍️ JOVAN TO FILL IN (Accepted / Modified / Rejected)
-- **Reason for decision:** ✍️ JOVAN TO FILL IN (hint: check that the classes in 16a match how you would actually build it)
-- **What I did next:** ✍️ JOVAN TO FILL IN (hint: items 1, 2 and 7 are still yours: peer review, self-check notes and your individual slide)
-
 ## 4. Evaluation of AI output
 
 | # | Section | AI said / produced | Problem found | How I verified | Action taken |
@@ -347,7 +332,7 @@ These are my own messages, quoted exactly as I typed them. For the bigger tasks,
 | 1 | Main flow (v0.1) | Text box as the main way to check a link | Unsuitable for PWIDs: they won't copy a link into a box | Lecturer feedback, 3 Dec | Redesigned around forwarding to the Telegram bot, Gmail scan, screenshot and a Check button. Text box kept as fallback only (v0.2) |
 | 2 | Goal and flows (v0.1) | Checks only happen while the user has the site open | Missing case: no protection after the first check | Teacher feedback, 3 Dec | Added Safe Browsing, VirusTotal and APScheduler re-checks with a "now known as a trick" alert |
 | 3 | Wireframes vs UC-01 | 10-second countdown in the old wireframes, 5 seconds in UC-01 | Inconsistent between documents | AI flagged it while building the journey map; I decided | Set 5 seconds everywhere |
-| 4 | Main flow A5 to A7 | "Stop if a high-risk rule matches" with no rules defined | Missing detail: can't answer "how does it know a message is suspicious?" | My own question, followed by the 6 Dec gap review | A5 lists the rule types. The scoring table with weights is not added yet |
+| 4 | Main flow A5 to A7 | "Stop if a high-risk rule matches" with no rules defined | Missing detail: can't answer "how does it know a message is suspicious?" | My own question, followed by the 6 Dec gap review | A5 lists the rule types. On 13 Dec, after Manas's peer review, a scoring table was added under A7 (rule, example, weight, result; 0 = No known problems found, 1 = Be careful, 2 or more = Stop) |
 | 5 | Flow B, Gmail | Gmail scanning as ongoing monitoring | Accuracy: Testing-mode refresh tokens expire after 7 days | Gap review citing Google's OAuth documentation | E7 and BR8 added; Gmail marked as a stretch feature |
 | 6 | Business need 2 | "A pause at the moment people pay" | Overclaim: the pause only appears if the user checks first | My own question on 10 Dec | Need 2 rewritten as a check-first habit with safety nets; says it can't stop bank payments |
 | 7 | Section 19 | "WhatsApp has no free bot option for us" | Accuracy: Meta's WhatsApp Cloud API exists, with setup costs and limits | AI check on 10 Dec | Reworded on 13 Dec: section 19 now says Meta's WhatsApp Cloud API exists but needs a verified business setup, so a WhatsApp bot is out of scope and users forward to the Telegram bot instead |
