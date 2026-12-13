@@ -68,7 +68,7 @@ Mdm Lim gets a video call from a man in a uniform who says she must pay a fine. 
 ## 7. Trigger
 
 - User taps **Ask my helper** on the home screen, or
-- User taps **Ask my helper** on a ThinkFirst warning (UC-01 alternate flow A3), which pre-attaches that check, or
+- User taps **Ask my helper** on a ThinkFirst warning (UC-01 alternate flow AF3), which pre-attaches that check, or
 - User gets a **Stop** on the self-reported "I'm about to pay someone" check (UC-04 A5). System creates the help request automatically with reason **Someone wants money**, and the user can still cancel it with **I'm OK now**, or
 - User taps **Ask my helper** under a bot answer, or sends `/help`, in the ThinkFirst Telegram bot. The whole flow then runs in the chat (9f), or
 - User taps **Tell [helper] now** on the **Someone is rushing me** card (9h).
