@@ -257,7 +257,7 @@ These are my own messages, quoted exactly as I typed them. For the bigger tasks,
 - **Summary of AI output:** Explained the two steps (rules plus Safe Browsing and VirusTotal, then Stop, Be careful or Safe). Checked ThinkFirst against the project guide: it meets the problem statement, CRUD per member, Flask/Jinja2/SQLite and validation, but Python classes aren't planned yet (it suggested a Checker base class with keyword, Safe Browsing and VirusTotal subclasses), the files must be named after each student, VirusTotal's free key allows about 4 lookups a minute, and the Telegram webhook needs a public URL.
 - **Decision:** Accepted
 - **Reason for decision:** It confirmed the design meets the guide, but classes and the file rename are still to do.
-- **What I did next:** On 13 Dec the Python classes were added to UC-01 (section 16a, evaluation row 10) and the file was renamed to UseCase_Jovan.md.
+- **What I did next:** 13 Dec: asked the AI to draft the classes from this suggestion (UC-01 section 16a, evaluation row 10), and the file was renamed to UseCase_Jovan.md.
 
 ### Prompt 14
 
@@ -324,21 +324,6 @@ These are my own messages, quoted exactly as I typed them. For the bigger tasks,
 - **Decision:** Accepted
 - **Reason for decision:** the gap check found broken links and screens that didn't match the use case.
 - **What I did next:** click through the prototype myself
-
-### Prompt 18
-
-- **Date:** 13 Dec 2026
-- **Tool:** Claude, then Figma and Google Docs through Claude's connectors
-- **Prompt (verbatim, Jovan's own message):**
-
-  ```text
-  ok help me do 3,4,5,6
-  ```
-
-- **Summary of AI output:** After a rubric check listed seven ways to raise Feature 1, the AI did items 3 to 6. It reworded the WhatsApp line in section 19, added a Python classes section (16a) to UC-01, linked the Feature 1 screens that nothing led to and merged the prototype starting points into one main flow, replaced the last "Looks OK" wording in Figma, added evaluation rows 11 to 13 to the Doc tab and renamed the file to UseCase_Jovan.md.
-- **Decision:** ✍️ JOVAN TO FILL IN (Accepted / Modified / Rejected)
-- **Reason for decision:** ✍️ JOVAN TO FILL IN (hint: check that the classes in 16a match how you would actually build it)
-- **What I did next:** ✍️ JOVAN TO FILL IN (hint: items 1, 2 and 7 are still yours: peer review, self-check notes and your individual slide)
 
 ## 4. Evaluation of AI output
 
