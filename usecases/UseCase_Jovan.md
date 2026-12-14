@@ -9,7 +9,7 @@
 | Primary persona | Darren, 19, support level **Guided** |
 | CRUD entity | `SafetyCheck` |
 | External services (all free) | Telegram Bot API, Gmail API, Tesseract OCR, Google Safe Browsing API, VirusTotal API (free tier), APScheduler |
-| Version / date | v0.7, 13 Dec 2026 (A7 scoring table and E11 after Manas's peer review, save on verdict, ScamRule table, pinning, setup helper actor, extra journey row). v0.6, 13 Dec 2026 (Ask my helper goes to 3O and 1O, Figma screen map; log-in is owned by UC-04). v0.5, 10 Dec (teacher feedback: users who start in the Telegram bot stay in the chat). v0.4, 9 Dec: rubric review fixes |
+| Version / date | v0.8, 14 Dec 2026 (Goal lists all three results, A7 table says an API flag always gives Stop, Telegram link stored on `User` in UC-04). v0.7, 13 Dec 2026 (A7 scoring table and E11 after Manas's peer review, save on verdict, ScamRule table, pinning, setup helper actor, extra journey row). v0.6, 13 Dec 2026 (Ask my helper goes to 3O and 1O, Figma screen map; log-in is owned by UC-04). v0.5, 10 Dec (teacher feedback: users who start in the Telegram bot stay in the chat). v0.4, 9 Dec: rubric review fixes |
 
 > **Changes on 10 Dec 2026 (teacher feedback):** if the user is already in the Telegram bot, it is easier for them to stay in that chat than to move to the website. The bot now gives the full answer in the chat, adds **Mark as safe** on Be careful results, and lets the user view, rename and delete checks there too (8, 11a to 11c, BR11, new Figma screens 1N to 1T). The website stays for setup, connecting Gmail, the full history and admin rules.
 
@@ -21,7 +21,7 @@
 
 ## 1. Goal
 
-Let a user check a suspicious link or message **without typing**, and get a simple ✅ or 🛑 answer with one short reason before they tap or reply. Users who struggle with text boxes can forward the message to the ThinkFirst Telegram bot, let ThinkFirst scan new emails for them, upload a screenshot, or press one big **Check** button that reads what they copied. Every check is saved in a history they can label, update or delete. ThinkFirst also keeps watching: a background job re-checks saved links, because many scam sites are added to blocklists only hours or days after they appear. If the user starts in the Telegram bot, everything happens in that same chat: the answer, the reasons, asking a helper and managing past checks. They are never sent to the website to finish.
+Let a user check a suspicious link or message **without typing**, and get a simple ✅, ⚠️ or 🛑 answer with one short reason before they tap or reply. Users who struggle with text boxes can forward the message to the ThinkFirst Telegram bot, let ThinkFirst scan new emails for them, upload a screenshot, or press one big **Check** button that reads what they copied. Every check is saved in a history they can label, update or delete. ThinkFirst also keeps watching: a background job re-checks saved links, because many scam sites are added to blocklists only hours or days after they appear. If the user starts in the Telegram bot, everything happens in that same chat: the answer, the reasons, asking a helper and managing past checks. They are never sent to the website to finish.
 
 ## 2. Actors
 
@@ -54,7 +54,7 @@ The next week, an email arrives saying his "DBS account is locked". Darren turne
 
 ## 5. Preconditions
 
-1. The user has an account (created in UC-04) and is logged in on the website (log-in is in UC-04), or has linked their Telegram to their account by pressing **Start** in the bot during setup (same linking as UC-02).
+1. The user has an account (created in UC-04) and is logged in on the website (log-in is in UC-04), or has linked their Telegram to their account by pressing **Start** in the bot during setup (the one-time code flow in UC-04 step 10; the chat is stored as `telegram_chat_id` on `User`).
 2. The user's support level is set (Learning, Guided or Independent).
 3. The scam rules and explanation picture set are loaded.
 4. For email scanning: the user (with a guardian or setup helper if needed) has connected Gmail and agreed to read-only scanning.
@@ -102,7 +102,7 @@ Any one of these:
 
 | Rule (steps A5 and A6) | Example | Weight | On its own gives |
 | --- | --- | --- | --- |
-| Safe Browsing or VirusTotal flags the link (step A6) | A known phishing page | High | Stop |
+| Safe Browsing or VirusTotal flags the link (step A6) | A known phishing page | Overrides the score (always Stop) | Stop |
 | Asks for Singpass, OTP, bank or IC details | "Send me your OTP to claim the prize" | High (2) | Stop |
 | Misspelled brand in the link | `dbs-paylah-secure.xyz` | High (2) | Stop |
 | Shortened link only | `bit.ly/3xYz` | Low (1) | Be careful |

@@ -10,11 +10,11 @@
 | Supporting character (not a persona) | Siew Ling, Darren's mother and guardian. Darren is the UC-01 persona |
 | CRUD entities | `Supporter`, `ConsentSetting` |
 | External services (all free) | Telegram Bot API (linking a supporter's Telegram), Gmail SMTP (invites) |
-| Version / date | v0.4 draft, 10 Dec 2026 (every helper now has a ThinkFirst account: accepting an invite leads to sign up or log in). v0.3, 9 Dec: rubric review fixes |
+| Version / date | v0.5, 14 Dec 2026 (team consistency fixes, see the 14 Dec note). v0.4, 12 Dec (payment alert removed). v0.4 draft, 10 Dec 2026 (every helper now has a ThinkFirst account: accepting an invite leads to sign up or log in). v0.3, 9 Dec: rubric review fixes |
 
-> **Draft note:** This is a starting draft. Nicole must review, rewrite in their own words where needed, and record every AI-assisted section in `AI_Usage_Log_Template.md`.
+> **Changes on 14 Dec 2026 (team consistency fixes):** BR12 and the guardian actor row now match the access table (a guardian sees the flagged link and reason inside a help request, like a trusted supporter). Helper sign-up follows UC-04 10d step 6 (`/register?invite=<token>`: nickname, locked email and password). The helper's Telegram chat is stored once on their `User` (UC-04), not on each `Supporter` row. Invited helpers count toward the limit of 3. The level-change alert points to UC-04 10b, and unlock and reset link point to the new UC-04 10e. Section 9 is back in order, the AI prompt covers the guardian pages, and there is a new section 14a for Python classes.
 
-> **Changes on 10 Dec 2026:** supporters never made an account, but A1 said "System finds them by email" and supporters could see pages. Now every helper has a ThinkFirst account: **Accept** on the invite opens the UC-04 sign-up page, or log-in if they already have one, and the `Supporter` record is linked to that `User`. Helpers get a **People I help** page (9f) and can answer from the website or the Telegram bot. Changed: actors, steps 10 to 12, 9f, 9g, A1, E12, access table, BR10, BR11, data, routes and the AI prompt. New Figma screens 2F to 2K. Nicole (Nicole): please review and log this in your AI usage log.
+> **Changes on 10 Dec 2026:** supporters never made an account, but A1 said "System finds them by email" and supporters could see pages. Now every helper has a ThinkFirst account: **Accept** on the invite opens the UC-04 sign-up page, or log-in if they already have one, and the `Supporter` record is linked to that `User`. Helpers get a **People I help** page (9f) and can answer from the website or the Telegram bot. Changed: actors, steps 10 to 12, 9f, 9g, A1, E12, access table, BR10, BR11, data, routes and the AI prompt. New Figma screens 2F to 2K. Member2 (Nicole): please review and log this in your AI usage log.
 
 > **Changes on 12 Dec 2026:** the "big payment" alert is removed, because ThinkFirst cannot see bank or PayNow apps. A **Stop** on the self-reported "I'm about to pay someone" check (UC-04 A5) is now sent as a help request, so it is covered by "Tell them when I tap Ask my helper". Changed: actors, stakeholders, scenario, steps 5 and 8, A3, data, journey and AI prompt. Figma 2B, 2C, 2F and 2J updated.
 
@@ -32,7 +32,7 @@ Let the user add up to three supporters, give each one a role (basic, trusted or
 | --- | --- | --- |
 | User (PWID) | Primary | Owns the account, decides who is a supporter and what role they have, and can always see what each supporter sees |
 | Supporter | Primary (for invite acceptance) | Family member, hostel staff or job coach who accepts an invite. Has one role: basic, trusted or guardian. Has their own ThinkFirst account (made with the UC-04 sign-up page when they accept), so they can help from the website and from the Telegram bot. One account can help more than one user |
-| Guardian | Primary (a supporter role) | Usually a parent. The **family admin** for this one user: sets up the account, invites, pauses or removes other helpers, unlocks the account, sends a password reset link and can start deleting the account (9h, UC-04 10e). At Learning these changes apply straight away; at Guided and Independent the user must say yes first. Never sees checks, messages, emails, links or location beyond the alert types the user consented to |
+| Guardian | Primary (a supporter role) | Usually a parent. The **family admin** for this one user: sets up the account, invites, pauses or removes other helpers, unlocks the account, sends a password reset link and can start deleting the account (9h, UC-04 10e). At Learning these changes apply straight away; at Guided and Independent the user must say yes first. Unlock and the reset link apply straight away at every level (UC-04 10e). Never sees checks, messages, emails or location. Sees the flagged link and reason only inside a help request, like a trusted supporter, and only if the user consented to help request alerts |
 | Setup helper | Secondary | MINDS staff who may sit with the user during setup to explain choices; does not get an account |
 | Gmail SMTP | Secondary (external, free) | Sends invite links and backup alerts |
 | Telegram Bot API | Secondary (external, free) | Links the supporter's Telegram chat so alerts reach them when they are not on the website |
@@ -56,7 +56,7 @@ In a different home, Siew Ling is the **guardian** for her son Darren (Guided). 
 ## 5. Preconditions
 
 1. The user is logged in.
-2. The user has fewer than three active supporters (for adding).
+2. The user has fewer than three active or invited supporters (for adding).
 3. For Learning-level users, a setup helper or guardian session is recommended (system shows a prompt, not a block).
 4. The user knows an email address for the supporter (needed for the invite).
 5. Gmail SMTP and the Telegram bot token are set in environment variables.
@@ -93,11 +93,11 @@ User taps **My helpers** on the home screen, or the onboarding flow reaches the 
 8. System shows a summary: "Kak Aini **will** know: when you ask for help (including a Stop on your pay check), the link that worried you. Kak Aini will **never** see: your messages, photos or where you are." User taps **Yes, that's right**.
 9. System saves the `Supporter` (status `invited`, `contact_method` email) and `ConsentSetting`, writes an audit entry, and emails an invite link through Gmail SMTP.
 10. Supporter opens the link, sees their role and what they have been allowed to receive, and taps **Accept** (Figma 2F).
-    - If no ThinkFirst account uses the invite email, system opens the sign-up page (UC-04) with the email filled in and locked. The supporter adds first name, last name, date of birth and a password (Figma 2G).
+    - If no ThinkFirst account uses the invite email, system opens the sign-up page (UC-04) with the email filled in and locked. The supporter adds a nickname and a password (UC-04 10d step 6, Figma 2G). Helpers don't set a PIN or answer the level questions.
     - If an account already uses that email, system opens the log-in page instead (A1, Figma 2H).
     - After sign-up or log-in, system sets `supporter_user_id` on the `Supporter` record to that account (BR10).
-11. System asks the supporter to tap **Connect Telegram**. This opens the ThinkFirst bot with a one-time code (`t.me/<bot>?start=<code>`). When they press **Start**, Telegram sends the code to `/telegram/webhook`.
-12. System saves `telegram_chat_id`, sets `contact_method` to telegram, sends a test message "You're now Nurul's helper. Alerts will come here.", sets status `active`, and tells the user "Kak Aini is now your helper." (Figma 2I)
+11. System asks the supporter to tap **Connect Telegram**. This opens the ThinkFirst bot with a one-time code (`t.me/<bot>?start=<code>`) stored as `telegram_link_code` on the supporter's `User` (UC-04). When they press **Start**, Telegram sends the code to `/telegram/webhook`.
+12. System saves `telegram_chat_id` on the supporter's `User` (so every person they help uses the same chat, BR11), sets `contact_method` to telegram, sends a test message "You're now Nurul's helper. Alerts will come here.", sets status `active`, and tells the user "Kak Aini is now your helper." (Figma 2I)
 
 ## 9. Other CRUD flows
 
@@ -122,6 +122,11 @@ User taps **My helpers** on the home screen, or the onboarding flow reaches the 
 2. System confirms: "Remove Brother? He won't get any more alerts."
 3. System soft-deletes the supporter (kept in audit log only), and notifies the supporter.
 
+### 9e. Guardian changes the support level (links to UC-04)
+1. Guardian opens the user's page and taps **Change level**.
+2. If the user is at **Learning**: the system changes the level straight away, logs it with `changed_by = guardian`, and shows the user a picture card "Mum changed your level to Guided" next time they open the app.
+3. If the user is at **Guided** or **Independent**: the system sends a suggestion only. The user sees "Mum suggests [level] because [reason]" and chooses **Accept** or **Not now** (UC-04 A3).
+
 ### 9f. Read: People I help (supporter home)
 1. Supporter logs in on the website (UC-04 log-in page) and opens **People I help** (Figma 2J).
 2. System lists every user whose `Supporter` record has this `supporter_user_id` and status `active` or `paused`, with the supporter's role, which alerts they get, and any open help request.
@@ -131,11 +136,6 @@ User taps **My helpers** on the home screen, or the onboarding flow reaches the 
 1. Supporter taps **Leave** next to a user on **People I help**.
 2. System confirms: "Stop helping Darren? You won't get his alerts any more."
 3. System sets status `removed`, writes an audit entry (`changed_by` supporter) and tells the user kindly: "Ms Tan can't help right now. You can add another helper."
-
-### 9e. Guardian changes the support level (links to UC-04)
-1. Guardian opens the user's page and taps **Change level**.
-2. If the user is at **Learning**: the system changes the level straight away, logs it with `changed_by = guardian`, and shows the user a picture card "Mum changed your level to Guided" next time they open the app.
-3. If the user is at **Guided** or **Independent**: the system sends a suggestion only. The user sees "Mum suggests [level] because [reason]" and chooses **Accept** or **Not now** (UC-04 A3).
 
 ### 9h. Guardian manages helpers (family admin)
 1. Guardian logs in, opens **People I help**, picks the user and taps **Manage helpers** (Figma 2L).
@@ -161,7 +161,7 @@ User taps **My helpers** on the home screen, or the onboarding flow reaches the 
 | ID | At step | Exception | Handling |
 | --- | --- | --- | --- |
 | E1 | 4 | Invalid phone or email | Highlight the field: "This does not look right" |
-| E2 | 1 | Already three active supporters | Disable **Add a helper**; show "You have 3 helpers. Remove one to add another." |
+| E2 | 1 | Already three active or invited supporters | Disable **Add a helper**; show "You have 3 helpers. Remove one to add another." An invite that is declined or expires frees the place |
 | E3 | 9 | Invite email fails to send | Save as `invited`, show "We couldn't send the invite. Try again or show them this code" with a 6-digit code |
 | E4 | 10 | Invite link expired (after 7 days) | Supporter sees "This invite has expired. Ask Nurul to send a new one." |
 | E5 | 4 | User adds themselves as a supporter | Block with "You can't be your own helper" |
@@ -179,7 +179,7 @@ User taps **My helpers** on the home screen, or the onboarding flow reaches the 
 - BR1: Consent is **opt-in**: every alert type starts off.
 - BR2: No role can ever see message content, photos, contacts, browsing history or live location. There is no toggle for these.
 - BR3: Only the user can create, change, pause or remove consent and roles, except the guardian acting as family admin (9h): directly for a Learning user, and only with the user's yes for a Guided or Independent user. Supporters can only accept, decline or leave (9g). A guardian may fill in forms during setup with the user present, but the user confirms.
-- BR4: Maximum three active supporters, and at most one guardian.
+- BR4: Maximum three supporters who are active, paused or invited, and at most one guardian. One helper account can help at most 10 users (A1).
 - BR5: Every consent or role change is logged with who, what and when, and the log is readable by the user.
 - BR6: Supporters are not online 24/7, so every active supporter must have a working contact method: a linked Telegram chat or a verified email.
 - BR7: A guardian can change the support level without asking first only when the user is at Learning. For Guided and Independent users it is a suggestion the user accepts or declines.
@@ -187,7 +187,7 @@ User taps **My helpers** on the home screen, or the onboarding flow reaches the 
 - BR9: Admins (the team running the site) update the scam rules and see anonymous stats only, never any individual's data. They cannot view, lock, unlock or manage accounts.
 - BR10: Every supporter has their own ThinkFirst account (email and password, made with the UC-04 sign-up page). A Supporter record only becomes active once supporter_user_id is set. The account is linked to each user through a separate Supporter record, with its own role and consent.
 - BR11: A supporter's Telegram chat is linked to their account, so alerts from everyone they help arrive in one chat, and they can answer either in the bot or on the website.
-- BR12: The guardian manages the account, not the person. A guardian never sees the user's checks, messages, emails, links or location, and gets only the alert types the user consented to.
+- BR12: The guardian manages the account, not the person. A guardian never sees the user's checks, messages, emails or location, and gets only the alert types the user consented to. Like a trusted supporter, they see the flagged link and reason only inside a help request (UC-01 BR2, UC-03 BR10).
 - BR13: Every guardian action (add, pause or remove a helper, change consent, unlock, password reset, delete request) is written to `GuardianActionLog` and shown to the user under **What Mum changed**, next to **What Mum sees**. No guardian change is hidden from the user.
 
 ## 13. Who can see and do what (access levels)
@@ -228,9 +228,7 @@ There are three supporter roles plus the user and the admin. Guardian is a suppo
 | role | enum | basic, trusted, guardian. Default basic; max one guardian per user |
 | email | varchar(100) | Invites and backup alerts |
 | phone | varchar(20), nullable | Only for the Call button; no SMS is sent |
-| contact_method | enum | telegram, email |
-| telegram_chat_id | varchar(32), nullable | Set when the supporter presses Start in the bot |
-| telegram_link_code | varchar(16), nullable | One-time code in the Connect Telegram link, expires after 24 hours |
+| contact_method | enum | telegram, email. Telegram uses `telegram_chat_id` on the supporter's `User` (UC-04), set when they press Start in the bot |
 | status | enum | invited, active, paused, declined, removed |
 | priority | int | 1 = contact first. Set by the "Who should we ask first?" step; unique per user |
 | invite_token / invite_expires_at | varchar / datetime | |
@@ -243,13 +241,23 @@ There are three supporter roles plus the user and the admin. Guardian is a suppo
 | id | int, PK | |
 | supporter_id | int, FK → Supporter | One-to-one |
 | alert_help_request | bool | Default false |
-| alert_level_change | bool | Default false. Used by UC-04 10c |
+| alert_level_change | bool | Default false. Used by UC-04 10b |
 | weekly_summary | bool | Default false |
 | updated_at | datetime | |
 
 **ConsentAudit**: id, supporter_id, changed_by, field (including role), old_value, new_value, changed_at.
 
 **GuardianActionLog**: id, user_id, guardian_supporter_id, action (add_helper, remove_helper, pause_helper, change_consent, unlock, password_reset, delete_request), target_supporter_id (nullable), status (applied, waiting, approved, declined), created_at, decided_at. Read by the user's **What Mum changed** page.
+
+## 14a. Python classes
+
+| Class | Kind | What it does |
+| --- | --- | --- |
+| `Supporter` | Model class (SQLite table) | One helper for one user (section 14). Methods: `accept(user)` (sets `supporter_user_id`, BR10), `pause()`, `resume()`, `remove(by)` and `leave()` (9g). Each change writes a `ConsentAudit` row |
+| `ConsentSetting` | Model class | The alert toggles for one supporter. Method `allows(alert_type)` is what UC-03 and UC-04 call before sending an alert (BR1) |
+| `Invite` | Plain class | Makes and checks the invite token and its 7-day expiry (E4), and the one-time Telegram code (E10) |
+| `RolePolicy` | Plain class | Answers "can this role see or do X?" from the access table in section 13, so every page and alert uses the same rules |
+| `GuardianAction` | Model class (`GuardianActionLog`) | One guardian change. `apply()` runs it straight away for a Learning user; otherwise it waits until the user calls `approve()` or `decline()` (9h, BR13) |
 
 ## 15. Flask routes
 
@@ -261,7 +269,7 @@ There are three supporter roles plus the user and the admin. Guardian is a suppo
 | GET | `/supporters/<id>/preview` | "What they see" view for the user |
 | POST | `/supporters/<id>/pause` and `/resume` | Pause or resume |
 | POST | `/supporters/<id>/delete` | Remove |
-| GET/POST | `/invite/<token>` | Supporter accepts or declines. Accept goes to `/signup?invite=<token>` (new account, UC-04) or `/login?invite=<token>` (existing account) |
+| GET/POST | `/invite/<token>` | Supporter accepts or declines. Accept goes to `/register?invite=<token>` (new helper account, UC-04 10d step 6) or `/login?invite=<token>` (existing account) |
 | GET | `/helping` | Supporter's People I help page (9f) |
 | POST | `/helping/<supporter_id>/leave` | Supporter leaves (9g) |
 | GET | `/invite/<token>/telegram` | Shows the Connect Telegram link with the one-time code |
@@ -300,14 +308,15 @@ CONSTRAINTS:
 - With 2+ helpers, the user sets the order ("Who should we ask first?"), stored as priority 1-3 and used by UC-03 escalation.
 - No role ever sees messages, photos, contacts, browsing or live location.
 - Only the PWID can change consent and roles; the PWID can always preview what each supporter sees.
-- Max 3 active helpers; invite links expire after 7 days.
+- Max 3 helpers (active, paused or invited) and one guardian; invite links expire after 7 days. One helper account can help up to 10 users.
 - Each active helper needs a contact method: Telegram (bot /start with one-time code) or email (Gmail SMTP). No SMS.
 - Every consent or role change is logged and visible to the PWID.
-- Every helper has their own ThinkFirst account (UC-04 sign-up). Accept on the invite goes to sign-up, or log-in if the email already has an account, then sets supporter_user_id. One account can help several users; helpers see them on People I help and can answer in the bot or on the website.
-DATA MODEL: Supporter(id, user_id, supporter_user_id, display_name, relationship, role, email, phone, contact_method, telegram_chat_id, telegram_link_code, status, priority, invite_token, invite_expires_at, created_at, updated_at); ConsentSetting(id, supporter_id, alert_help_request, alert_level_change, weekly_summary, updated_at); ConsentAudit(id, supporter_id, changed_by, field, old_value, new_value, changed_at).
-ROUTES: GET /supporters, GET|POST /supporters/new, GET|POST /supporters/<id>/consent, GET /supporters/<id>/preview, POST /supporters/<id>/pause, POST /supporters/<id>/resume, POST /supporters/<id>/delete, GET|POST /invite/<token>, GET /invite/<token>/telegram, GET /helping, POST /helping/<supporter_id>/leave, POST /telegram/webhook, GET|POST /guardian/<user_id>/level.
+- The guardian sees the flagged link and reason inside a help request, like trusted; never checks, messages, emails or location.
+- Every helper has their own ThinkFirst account (short UC-04 sign-up: nickname, locked invite email, password; no PIN). Accept on the invite goes to sign-up, or log-in if the email already has an account, then sets supporter_user_id. One account can help several users; helpers see them on People I help and can answer in the bot or on the website.
+DATA MODEL: Supporter(id, user_id, supporter_user_id, display_name, relationship, role, email, phone, contact_method, status, priority, invite_token, invite_expires_at, created_at, updated_at); ConsentSetting(id, supporter_id, alert_help_request, alert_level_change, weekly_summary, updated_at); ConsentAudit(id, supporter_id, changed_by, field, old_value, new_value, changed_at); GuardianActionLog(id, user_id, guardian_supporter_id, action, target_supporter_id, status, created_at, decided_at). The helper's telegram_chat_id is on User (UC-04).
+ROUTES: GET /supporters, GET|POST /supporters/new, GET|POST /supporters/<id>/consent, GET /supporters/<id>/preview, POST /supporters/<id>/pause, POST /supporters/<id>/resume, POST /supporters/<id>/delete, GET|POST /invite/<token>, GET /invite/<token>/telegram, GET /helping, POST /helping/<supporter_id>/leave, POST /telegram/webhook, GET|POST /guardian/<user_id>/level, GET|POST /guardian/<user_id>/helpers, GET /me/guardian-log, POST /me/guardian-requests/<id>/approve, POST /me/guardian-requests/<id>/decline.
 FLOWS: Follow main flow 1-12, 9a-9h, alternate flows A1-A7 and exception flows E1-E13 from this document.
-OUTPUT WANTED: Low-fidelity mobile wireframes (390 x 844), one screen per step, labelled 2A, 2B, and so on: (1) My helpers list with role, status and contact icons; (2) Add a helper form with relationship pictures; (3) role picture cards (basic, trusted, guardian); (4) consent toggles, all off; (5) "Who should we ask first?" drag order; (6) summary with "will know" and "will never see" lists; (7) supporter's invite page with Accept / Decline; (8) Connect Telegram page and the bot's welcome message; (9) helper detail with audit log and "What they see" preview; (10) Change, Pause and Remove confirmations; (11) guardian Change level screen for a Learning and a Guided user; (12) error screens for E1, E2, E4, E7 and E10. Use pictures for every role and toggle, plain words, and large tap targets. After the screens, list which step or flow ID each screen covers.
+OUTPUT WANTED: Low-fidelity mobile wireframes (390 x 844), one screen per step, labelled 2A, 2B, and so on: (1) My helpers list with role, status and contact icons; (2) Add a helper form with relationship pictures; (3) role picture cards (basic, trusted, guardian); (4) consent toggles, all off; (5) "Who should we ask first?" drag order; (6) summary with "will know" and "will never see" lists; (7) supporter's invite page with Accept / Decline; (8) Connect Telegram page and the bot's welcome message; (9) helper detail with audit log and "What they see" preview; (10) Change, Pause and Remove confirmations; (11) guardian Change level screen for a Learning and a Guided user; (12) error screens for E1, E2, E4, E7 and E10; (13) the helper's sign-up and log-in from an invite, and the wrong-account screen (E12); (14) People I help with Leave; (15) the guardian's Manage helpers page; (16) the user's "Mum wants to add Ms Tan" approval card; (17) What Mum changed. Use pictures for every role and toggle, plain words, and large tap targets. After the screens, list which step or flow ID each screen covers.
 ```
 
 ## 18. Open questions for MINDS (15 Jan)
