@@ -311,3 +311,39 @@ OUTPUT WANTED: Low-fidelity mobile wireframes (390 x 844), one screen per step, 
 - How does MINDS describe independence levels, and do our three levels map onto them?
 - Are the three setup questions appropriate, or would MINDS suggest different ones?
 - Can every Learning user give an email address, or should PIN resets go to the setup helper's email?
+
+## 19. Figma screen map (Feature 4)
+
+| Screen | Shows | Covers |
+| --- | --- | --- |
+| 4G | Sign up: nickname, phone, email, password | Main flow 1 to 3 |
+| 4H | Sign up: fix mistakes (answers kept) | Main flow 3 (validation) |
+| 4AB | Sign up: email already used | E1 |
+| 4I | Check your email, Send it again | Main flow 2, E7 |
+| 4P | Set your 6-digit PIN | Main flow 2 and 3 |
+| 4AC | Set your PIN: too simple | E2 |
+| 4A | Setup: choose language with Listen, Helper is with me switch | Main flow 4, A4, E8 |
+| 4V | Setup: 3 questions and suggested level | Main flow 5 to 7, A1, A2 |
+| 4W | Setup: hand the phone back | A4 |
+| 4Z | Setup: text size, voice and contrast | Main flow 8 |
+| 4X | Setup: carry on where you left off | A6 |
+| 4AA | Setup done: optional next steps (Telegram, Money Lock, Add a helper) | Main flow 9 and 10, A7 |
+| 4F | Saved toast | Main flow 9, 10b-1 |
+| 4B | Me (my profile): level, settings, Telegram and Gmail status | 10a |
+| 4C | Edit profile | 10b-1 |
+| 4T | Change my level: three levels side by side, what will change | 10b-2, A2 |
+| 4U | A helper suggests a level: Accept, Not now, Talk to Mum, or add one safeguard | A3, A5 |
+| 4S | Pay check: I'm about to pay someone (3 questions, Stop sends a help request) | A5 |
+| 4Y | Me: link Telegram later | A7 |
+| 4E | Delete account and profile pop-up with PIN | 10c steps 1 to 4 |
+| 4AD | Delete locked after 3 wrong PINs | E3 |
+| 4N | Delete account for someone who is also a helper | 10c step 5 |
+| 4O | Telegram: the user is told a helper left | 10c step 5 |
+| 4J | Log in | 10d steps 1 to 3 |
+| 4K | Log in: wrong password | E9, E6 |
+| 4L | Forgot password | 10d step 4 |
+| 4Q | Log in with PIN | 10d step 1 |
+| 4R | Forgot PIN, use password | 10d step 4, 10b-3, E6 |
+| 4D | Helper's Me page (password only, no level) | 10d steps 5 and 6 |
+| 4M | Guardian: help with account (unlock, reset link, delete request) | 10e, 10c step 6 |
+| 2G (Feature 2) | Short helper sign-up from an invite | 10d step 6 |

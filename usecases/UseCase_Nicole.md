@@ -325,3 +325,28 @@ OUTPUT WANTED: Low-fidelity mobile wireframes (390 x 844), one screen per step, 
 - Should hostel staff be allowed as supporters, and does MINDS have a policy on this?
 - Is it right that a guardian can change the level of a Learning client without asking first?
 - Should a client be able to remove their guardian without anyone else being told?
+
+## 19. Figma screen map (Feature 2)
+
+| Screen | Shows | Covers |
+| --- | --- | --- |
+| 2A | My trusted supporters: each helper's priority, role, what they can see, Edit, Pause, Remove, and a link to What Mum changed | 9a |
+| 2A-paused | My trusted supporters with one helper paused and a Resume button | 9c |
+| 2B | Add a supporter: name, relationship, type, phone or email, and the three alert switches (all off) | Main flow 1 to 6, BR1 |
+| 2E | "What kind of supporter?" pop-up: Basic, Trusted, Guardian | Main flow 3, A5 |
+| 2B2 | Who should we ask first? (drag to set the order) | Main flow 7, 9b step 3, E11 |
+| 2B3 | Yes, that's right: what the helper will know and will never see | Main flow 8, BR2 |
+| 2O | Helper limit errors: three helpers already, second guardian | E2, E7 |
+| 2C | Edit supporter: role, what they will and won't see, alert switches | 9b |
+| 2D | Remove supporter pop-up | 9d |
+| 2F | Invite: accept to help, with what the helper will know and never see | Main flow 10, A4 |
+| 2G | Sign up as a helper (email filled in and locked) | Main flow 10 (no account) |
+| 2H | Log in to accept | Main flow 10, A1 |
+| 2K | Wrong account pop-up: Log out and switch | E12 |
+| 2I | Connect Telegram, or Use email instead | Main flow 11 and 12, A6 |
+| 2J | People I help (helper home): Open request, Manage helpers, Leave | 9f, 9g |
+| 2L | Guardian: manage helpers (invite, change, pause, remove) | 9h steps 1 to 3, E6 |
+| 2M | The user approves Mum's change: Yes, No thank you, Talk to Mum | 9h step 4 |
+| 2N | What Mum changed (activity log) | 9h step 5, BR13 |
+
+> The Figma screens use Darren, Siew Ling (Mum) and Ms Tan, while this use case's persona is Nurul with her helper Kak Aini. The flows are the same; only the names differ.
