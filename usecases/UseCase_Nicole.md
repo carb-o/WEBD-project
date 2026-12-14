@@ -348,5 +348,3 @@ OUTPUT WANTED: Low-fidelity mobile wireframes (390 x 844), one screen per step, 
 | 2L | Guardian: manage helpers (invite, change, pause, remove) | 9h steps 1 to 3, E6 |
 | 2M | The user approves Mum's change: Yes, No thank you, Talk to Mum | 9h step 4 |
 | 2N | What Mum changed (activity log) | 9h step 5, BR13 |
-
-> The Figma screens use Darren, Siew Ling (Mum) and Ms Tan, while this use case's persona is Nurul with her helper Kak Aini. The flows are the same; only the names differ.
