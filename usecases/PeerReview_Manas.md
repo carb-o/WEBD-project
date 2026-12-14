@@ -6,7 +6,7 @@
 | Use case reviewed | UC-01 Link and message safety check (owner: Jovan) |
 | Date reviewed | 13/12/2026 |
 
-> These are Manas's review comments on UC-01, copied as he gave them. The author's responses are Jovan's. Manas: please check this file, add any reviews you did of other use cases, and confirm it is yours before submission.
+> These are Manas's review comments on UC-01, copied from the peer review section of Jovan's AI usage log. The author's responses are Jovan's. Manas: please check this file, add any reviews you did of other use cases, and confirm it is yours before submission.
 
 | # | Section | Reviewer comment | Author response | Resolved? (Y/N) |
 | --- | --- | --- | --- | --- |
