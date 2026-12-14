@@ -16,7 +16,7 @@
 
 > **Changes on 14 Dec 2026 (team consistency fixes):** names in 9c-2 and 9f now match the persona (Mdm Lim and her cousin). Each **Add more** and each quick reply is kept as its own `HelpUpdate` row, so nothing is overwritten. Precondition 2 now points to E2. Section 9 is back in order. The `queued` Notification status is removed. Check-ins are turned off with `checkin_on` in the UC-04 profile. The AI prompt lists all four entities, and there is a new section 13a for Python classes.
 
-> **Changes on 13 Dec 2026:** to match Manas's new Figma screens 3O to 3X. The persona stays Mdm Lim (the screens still show Darren and need updating). New: user can show a **Someone is rushing me** card (9h, 3T); the next helper gets a hand-over summary (9e step 5, 3U); helper and user can **Do it together** with a step list (9i, 3X); a **next-day check-in** in the bot and a **helper nudge** (9j, 3V and 3W); user can say how they feel while waiting (9c). Voice notes stay. Changed: CRUD entities, trigger, 9c, 9e, 9f, new 9h to 9j, A7, E11 and E12, BR11 to BR13, data (`rushed`, `user_feeling`, `HelpStep`, `CheckIn`), routes, AI prompt, open questions, and a new screen map (section 18).
+> **Changes on 13 Dec 2026:** to match Manas's new Figma screens 3O to 3X. The persona stays Mdm Lim (the screens were updated from Darren to Mdm Lim on 14 Dec). New: user can show a **Someone is rushing me** card (9h, 3T); the next helper gets a hand-over summary (9e step 5, 3U); helper and user can **Do it together** with a step list (9i, 3X); a **next-day check-in** in the bot and a **helper nudge** (9j, 3V and 3W); user can say how they feel while waiting (9c). Voice notes stay. Changed: CRUD entities, trigger, 9c, 9e, 9f, new 9h to 9j, A7, E11 and E12, BR11 to BR13, data (`rushed`, `user_feeling`, `HelpStep`, `CheckIn`), routes, AI prompt, open questions, and a new screen map (section 18).
 
 ---
 
@@ -388,4 +388,4 @@ OUTPUT WANTED: Low-fidelity mobile wireframes (390 x 844) for the website and mo
 | 3W | Helper nudge | 9j steps 3 and 4 |
 | 3X | Do it together | 9i |
 
-> The Figma screens use Darren, Siew Ling and Ms Tan, and 3E, 3F and 3H use `/supporter/...` addresses.
+> The Figma screens show Mdm Lim and her cousin (shown as "Cousin"), with Ms Tan as her second helper, and 3E, 3F and 3H use `/supporter/...` addresses (updated 14 Dec). Prototype links added on 14 Dec: 3B request → 3P, 3T Tell Cousin now → 3B, 3M Send → 3N, 3U I'm on it → 3F, 3V Still worried → 3W. 3L is a diagram and has no links.
