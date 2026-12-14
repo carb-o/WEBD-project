@@ -9,28 +9,30 @@
 | Primary persona | Wei Ming, 24 (Independent). Works full-time, manages his own money, skims long messages, and wants quick checks without feeling babysat. |
 | Other team personas used here | **Darren, 19** (UC-01, Guided), **Mdm Lim, 45** (UC-03, Learning) |
 | CRUD entity | `Profile` (linked one-to-one to `User`) |
-| Version / date | v0.7, 13 Dec 2026 (UC-04 owns log-in). v0.6, 12 Dec (matches Angeline's Member 4 tab). v0.4, 9 Dec: team version with 3 support levels and rubric review fixes |
+| Version / date | v0.8, 14 Dec 2026 (team consistency fixes: guardian account help 10e, helper sign-up, Telegram and admin fields on `User`, check-in setting, delete cascade, Python classes). v0.7, 13 Dec 2026 (UC-04 owns log-in). v0.6, 12 Dec (matches Angeline's Member 4 tab). v0.4, 9 Dec: team version with 3 support levels and rubric review fixes |
 
 > **Changes on 9 Dec 2026 (Week 9 rubric review):** uses the team's 3 support levels (Learning, Guided, Independent) with Wei Ming as the primary persona; adds Gmail SMTP and Admin actors; level-change notices only go to supporters the user allows; new exceptions E7 and E8; two new journey rows; OUTPUT WANTED filled in for the wireframes.
 
 > **Changes on 12 Dec 2026:** this file now follows Angeline's Member 4 tab in the team doc (her routes, actors, 10a to 10c numbering, A6 and A7). One change on top of her tab: there is no separate "big payment" alert any more. A Stop on the "I'm about to pay someone" check now sends a help request (UC-03) instead (A5, journey row 6).
 
+> **Changes on 14 Dec 2026 (team consistency fixes):** new 10e for the guardian's account help (unlock, reset link, delete request), which UC-02 already pointed to. Helpers sign up with a short version of `/register` (no PIN, no level questions), matching UC-02 step 10. `User` now holds `telegram_chat_id`, `telegram_link_code` and `is_admin`, so users, helpers and the admin are all linked in one place, and `pin_hash` is empty for helpers. `Profile` gets `checkin_on` for UC-03 9j. The delete cascade now covers every table. Section 1 wording now matches the support levels table, E6 cites the right rule, and there is a new section 14a for Python classes.
+
 > **Changes on 13 Dec 2026:** UC-04 now owns the shared log-in that every feature uses: the `User` table, section 10d, E9, BR6 and the `/login`, `/login/pin` and `/forgot-password` routes (screens 4J, 4K, 4L, 4Q, 4R). Feature 1 (UC-01) briefly held it on 13 Dec and has handed it back.
 
 ---
 
-## 1. Goal and business rules
+## 1. Goal
 
 Let the user create, view, update and delete their ThinkFirst profile, accessibility preferences and **Support Level**. Every other feature (UC-01 to UC-03) reads the user's Support Level to adjust how ThinkFirst responds:
 
-- **Learning (Mdm Lim):** longest safety pause, largest icons, voice read-aloud on by default, and clear helper prompts.
+- **Learning (Mdm Lim):** no Continue button on a Stop result (asked to contact a helper instead), largest icons, voice read-aloud on by default, and clear helper prompts.
 - **Guided (Darren):** 5-second safety pause on risky links, short 3-point explanations, and picture-supported cues.
-- **Independent (Wei Ming):** no forced pause (asks "Are you sure?" once) with a short reasons list; a helper is told only when Wei Ming taps "Ask my helper".
-- **BR1 and BR2 (respect independence):** the **user always decides** their own support level and settings. Supporters do not hold the user's PIN, cannot block level changes, and cannot reset the user's PIN. The one exception is the guardian, who acts as the family admin: they can unlock the account and send a reset link to the user's own verified email, but never see the PIN or any private data. The site admin only updates scam rules and sees anonymous stats.
+- **Independent (Wei Ming):** no forced pause (asks "Are you sure?" once) with a short reasons list; a helper is told only when Wei Ming taps "Ask my helper" or gets a Stop on the "I'm about to pay someone" check (A5).
+- **Respect independence (BR1 and BR2, section 13):** the **user always decides** their own support level and settings. Supporters do not hold the user's PIN, cannot block level changes, and cannot reset the user's PIN. The one exception is the guardian, who acts as the family admin: they can unlock the account and send a reset link to the user's own verified email (10e), but never see the PIN or any private data. The site admin only updates scam rules and sees anonymous stats.
 
-**Password vs. 6-digit picture PIN:** every user sets a password at sign-up (for new-device log-in and PIN resets) and a 6-digit picture PIN right after sign-up (for quick log-in on trusted devices and for confirming risky actions like deleting the account or changing support level). Helpers and guardians use a password only.
+**Password vs. 6-digit picture PIN:** every user sets a password at sign-up (for new-device log-in and PIN resets) and a 6-digit picture PIN right after sign-up (for quick log-in on trusted devices and for confirming risky actions like deleting the account or changing support level). Helpers and guardians use a password only: they sign up with the short helper version of `/register` (10d step 6) and have no PIN or `Profile`.
 
-- **Storage:** `User` stores `password_hash` and `pin_hash`, both hashed with werkzeug.
+- **Storage:** `User` stores `password_hash` and `pin_hash` (empty for helpers), both hashed with werkzeug.
 - **Recovery:** Forgot PIN is reset by entering the account password (or with a verified email reset link). Forgot password sends an email reset link.
 - **Lockout:** accounts lock for 15 minutes after 5 failed log-in attempts (Figma 4G, 4J, 4L, 4P to 4R).
 
@@ -143,7 +145,7 @@ Wei Ming installs ThinkFirst after a job scam talk at work. He registers, picks 
 
 1. Wei Ming taps **Delete my account & profile** at the bottom of his profile settings.
 2. The system explains in plain words: "All your checks, helpers and help requests will be deleted. Your helpers will be told you left."
-3. The system shows a confirmation screen listing everything that will be removed for good: his **Profile**, **Safety checks (UC-01)**, **Gmail connection**, **supporter links and consent (UC-02)** and **Help requests (UC-03)**.
+3. The system shows a confirmation screen listing everything that will be removed for good: his **Profile** and level history, **Safety checks and Gmail connection (UC-01)**, **helpers, consent and guardian history (UC-02)** and **Help requests, their updates, steps and check-ins (UC-03)**. Shared tables that hold no user data (`ScamRule`, `UrlCache`) are kept.
 4. Wei Ming enters his **6-digit PIN** to confirm it is his choice.
 5. **If the user is also a helper or guardian:** any supporter links they hold for other users are deleted, and those users are told ("Ms Tan is no longer your helper") or asked to pick a new guardian (Figma 4N, 4O).
 6. **Guardian-assisted deletion (Figma 4M):** a guardian can request deletion from *Help with account*. For a **Learning** user, the user must be there and tap the final *Yes*. For a **Guided** or **Independent** user, the user must confirm with their own 6-digit PIN. All guardian actions show in *What Mum changed* (UC-02 BR13).
@@ -157,6 +159,16 @@ UC-04 owns the `User` table and the log-in. Every other feature uses this log-in
 3. The system opens the home screen. A user who is already in the Telegram bot does not log in again there, because their chat is linked.
 4. If the user taps **Forgot password**, they enter their email at `/forgot-password` (4L); Gmail SMTP sends a reset link that works once and expires after 30 minutes. **Forgot PIN** uses `/reset-pin` (4R).
 5. Supporters and guardians log in the same way with their password only (UC-02).
+6. **Helper sign-up:** when a helper taps **Accept** on an invite (UC-02 step 10) and has no account, `/register?invite=<token>` opens a short version of sign-up: nickname, the invite email (filled in and locked) and a password. There is no PIN, no level questions and no `Profile`, because helpers don't get safety checks. If they later want ThinkFirst for themselves, they finish setup from **Me**.
+7. **Admin:** the site admin logs in the same way. `is_admin` on `User` opens the admin pages (UC-01 11e) and the anonymous stats. Admin accounts are made by the team in the database, never through sign-up.
+
+### 10e. Guardian: help with account (unlock, reset link, delete request)
+
+1. The guardian logs in, opens **People I help**, picks the user and taps **Help with account** (UC-02 9h, Figma 4M).
+2. **Unlock:** if the user is locked out after 5 wrong tries (E6), the guardian taps **Unlock now**. The lock is removed straight away at every level, because a locked-out user can't approve anything, and the lock would end after 15 minutes anyway.
+3. **Send reset link:** the guardian taps **Send a reset link**. Gmail SMTP sends a password or PIN reset link to the **user's own** verified email, never to the guardian. The guardian never sees or sets the password or PIN (BR1).
+4. **Delete request:** the guardian taps **Delete this account**. This follows 10c step 6: a Learning user must be there and tap the final **Yes**; a Guided or Independent user must confirm with their own PIN.
+5. Every action is written to `GuardianActionLog` and shown to the user under **What Mum changed** (UC-02 BR13).
 
 ## 11. Alternate flows
 
@@ -179,7 +191,7 @@ UC-04 owns the `User` table and the log-in. Every other feature uses this log-in
 | E3 | 10c | Wrong PIN on delete | Allow 3 attempts, then lock delete for 15 minutes |
 | E4 | 10b | A basic or trusted supporter, or a guardian of a Guided or Independent user, tries to change the level directly | Return 403; only suggestions are allowed |
 | E5 | 9 | Save fails | Keep the entered values on screen, show "Something went wrong. Try again." |
-| E6 | Any | 5 wrong password or PIN log-ins in a row | Lock log-in for 15 minutes, show when it opens again and offer "Reset my PIN": a reset link goes to the verified email, or the PIN is reset with the account password. Supporters cannot reset it (UC-02 BR3) |
+| E6 | Any | 5 wrong password or PIN log-ins in a row | Lock log-in for 15 minutes, show when it opens again and offer "Reset my PIN": a reset link goes to the verified email, or the PIN is reset with the account password. Supporters cannot reset it (BR1; a guardian can only send the reset link to the user's own email, 10e) |
 | E7 | 2 | Email verification link expired (after 24 hours) or never clicked | The account works for setup, but helpers can't be invited until it is verified. Home shows "Check your email" with **Send again** |
 | E8 | 4 | Voice preview can't play (no sound or the browser blocks audio) | Show the language names as text with the speaker icon greyed out; setup continues |
 | E9 | 10d-2 | Wrong email, password or PIN | Show "That didn't match. Try again or tap Forgot password." Never say which part was wrong (4K) |
@@ -209,11 +221,22 @@ UC-04 owns the `User` table and the log-in. Every other feature uses this log-in
 | voice_on | bool | |
 | high_contrast | bool | |
 | pay_check_on | bool | Shows the "I'm about to pay someone" button |
+| checkin_on | bool | Default true. Turns the next-day check-in on or off (UC-03 9j) |
 | created_at / updated_at | datetime | |
 
-**User** (owned by UC-04, shared by all features for log-in): id, email, phone, password_hash, pin_hash, email_verified, failed_attempts, locked_until.
+**User** (owned by UC-04, shared by all features for log-in): id, email, phone, password_hash, pin_hash (empty for helpers), email_verified, failed_attempts, locked_until, telegram_chat_id (nullable, set when the user or helper presses Start in the bot), telegram_link_code and telegram_link_expires_at (one-time code, 24 hours, UC-02 E10), is_admin (bool, default false).
 
 **LevelChangeLog:** id, user_id, old_level, new_level, changed_by (user or guardian), suggested_by_supporter_id (nullable), changed_at.
+
+## 14a. Python classes
+
+| Class | Kind | What it does |
+| --- | --- | --- |
+| `User` | Model class (SQLite table) | One account for users, helpers and the admin. Methods: `set_password(pw)`, `check_password(pw)`, `set_pin(pin)`, `check_pin(pin)`, `record_failed_login()` (locks for 15 minutes after 5, E6) and `unlock()` (10e) |
+| `Profile` | Model class | Preferences and support level (section 14). Method `change_level(new_level, changed_by, suggested_by=None)` saves the level and writes a `LevelChangeLog` row; it refuses a guardian change unless the user is at Learning (BR1, E4) |
+| `LevelQuiz` | Plain class | Scores the 3 setup questions (step 5) and returns the suggested level from the thresholds in step 6, so MINDS can change them in one place |
+| `PinRules` | Plain class | Checks a new PIN is 6 digits and not too simple (E2) |
+| `LevelChangeLog` | Model class | One row per level change (section 14) |
 
 ## 15. Flask routes
 
@@ -231,6 +254,10 @@ UC-04 owns the `User` table and the log-in. Every other feature uses this log-in
 | GET/POST | /me/pay-check | "I'm about to pay someone" check |
 | GET/POST | /reset-pin | Send and use an email PIN reset link |
 | POST | /supporter/suggest-level/<user_id> | Supporter suggests a level |
+| GET | /guardian/<user_id>/account | Guardian's Help with account page (10e) |
+| POST | /guardian/<user_id>/unlock | Guardian unlocks the account (10e) |
+| POST | /guardian/<user_id>/reset-link | Guardian sends a reset link to the user's own email (10e) |
+| POST | /guardian/<user_id>/delete-request | Guardian asks to delete the account (10c step 6, 10e) |
 
 ## 16. User journey (Wei Ming, Independent)
 
@@ -262,17 +289,19 @@ CONSTRAINTS:
 - Never collect diagnosis or disability details.
 - ThinkFirst cannot see bank apps, app installs or the user's other chats. Stop screens are nudges inside ThinkFirst only.
 - Email is required and verified by link; phone is optional and unverified. PIN reset goes by account password or verified email link, never by a supporter.
-- Account delete needs PIN, revokes the Gmail token and cascades to SafetyCheck, GmailConnection, Supporter, ConsentSetting, ConsentAudit, HelpRequest, Notification, LevelChangeLog.
+- Account delete needs PIN, revokes the Gmail token and cascades to Profile, LevelChangeLog, SafetyCheck, GmailConnection, Supporter, ConsentSetting, ConsentAudit, GuardianActionLog, HelpRequest, Notification, HelpStep, CheckIn and HelpUpdate. ScamRule and UrlCache hold no user data and are kept.
+- Helpers sign up with a short version of /register (nickname, locked invite email, password; no PIN, no Profile).
+- A guardian can unlock the account and send a reset link to the user's own email at any level; delete needs the user's yes or PIN. Every guardian action goes to GuardianActionLog.
 - A Stop on the pay check creates a help request (UC-03); there is no separate payment alert.
 - Languages: en, zh, ms, ta.
 - Level-change notices go only to supporters with UC-02 consent alert_level_change on (default off).
 - Email verification link expires after 24 hours; helpers can't be invited until the email is verified.
 
-DATA MODEL: User(id, email, phone, password_hash, pin_hash, email_verified, failed_attempts, locked_until); Profile(id, user_id, nickname, language, support_level, suggested_level, text_size, voice_on, high_contrast, pay_check_on, created_at, updated_at); LevelChangeLog(id, user_id, old_level, new_level, changed_by, suggested_by_supporter_id, changed_at).
+DATA MODEL: User(id, email, phone, password_hash, pin_hash, email_verified, failed_attempts, locked_until, telegram_chat_id, telegram_link_code, telegram_link_expires_at, is_admin); Profile(id, user_id, nickname, language, support_level, suggested_level, text_size, voice_on, high_contrast, pay_check_on, checkin_on, created_at, updated_at); LevelChangeLog(id, user_id, old_level, new_level, changed_by, suggested_by_supporter_id, changed_at).
 
-ROUTES: GET|POST /register, GET|POST /login, GET|POST /login/pin, GET|POST /forgot-password, /setup/*, GET /me, GET|POST /me/edit, GET|POST /me/level, POST /me/delete, GET|POST /me/pay-check, GET|POST /reset-pin, POST /supporter/suggest-level/<user_id>.
+ROUTES: GET|POST /register, GET|POST /login, GET|POST /login/pin, GET|POST /forgot-password, /setup/*, GET /me, GET|POST /me/edit, GET|POST /me/level, POST /me/delete, GET|POST /me/pay-check, GET|POST /reset-pin, POST /supporter/suggest-level/<user_id>, GET /guardian/<user_id>/account, POST /guardian/<user_id>/unlock, POST /guardian/<user_id>/reset-link, POST /guardian/<user_id>/delete-request.
 
-FLOWS: Follow main flow 1-10, sections 10a-10d, alternate flows A1-A7 and exception flows E1-E9 from this document.
+FLOWS: Follow main flow 1-10, sections 10a-10e, alternate flows A1-A7 and exception flows E1-E9 from this document.
 
 OUTPUT WANTED: Low-fidelity mobile wireframes (390 x 844), one screen per step, labelled 4A, 4B, and so on: (1) Get started; (2) sign-up with the picture PIN keypad; (3) language choice with voice preview; (4) the three picture questions; (5) suggested level with the three levels shown as pictures; (6) accessibility settings (text size, voice, high contrast); (7) Link my Telegram and the Money Lock guide (skippable); (8) Me profile page; (9) Change my level with "Here's what will change"; (10) a supporter's suggestion card with Accept / Not now / Talk to Mum; (11) the "I'm about to pay someone" check with 3 picture questions and its Stop result; (12) Delete my account with PIN; (13) error screens for E1, E2, E3, E6 and E7. Use a respectful adult tone (no cartoons for Independent), pictures beside every choice, and large tap targets. After the screens, list which step or flow ID each screen covers.
 ```

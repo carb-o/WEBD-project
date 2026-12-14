@@ -10,11 +10,11 @@
 | Supporting character (not a persona) | Her cousin, her trusted supporter and priority-1 helper |
 | CRUD entities | `HelpRequest`, `Notification`, `HelpStep`, `CheckIn` |
 | External services (all free) | Telegram Bot API, Gmail SMTP, APScheduler |
-| Version / date | v0.5 draft, 13 Dec 2026 (adds the ideas from Figma 3O to 3X: rushed card, hand-over, do it together, next-day check-in, helper nudge). v0.4, 10 Dec (helper accounts, website and bot for helpers, guardian as family admin, users stay in the Telegram bot). v0.3, 9 Dec: rubric review fixes |
-
-> **Draft note:** This is a starting draft. Manas must review, rewrite in their own words where needed, and record every AI-assisted section in `AI_Usage_Log_Template.md`.
+| Version / date | v0.6, 14 Dec 2026 (team consistency fixes, see the 14 Dec note). v0.5, 13 Dec 2026 (adds the ideas from Figma 3O to 3X: rushed card, hand-over, do it together, next-day check-in, helper nudge). v0.4, 10 Dec (helper accounts, website and bot for helpers, guardian as family admin, users stay in the Telegram bot). v0.3, 9 Dec: rubric review fixes |
 
 > **Changes on 10 Dec 2026:** to match UC-01 v0.5, UC-02 v0.4 and UC-04 v0.5. Every helper now has their own ThinkFirst account (UC-02 BR10), so they can answer a help request in the Telegram bot, by email link, or on the website under **People I help → Help requests**. A user who starts in the Telegram bot can ask for help and follow the request without leaving the chat (UC-01 BR11). The guardian is the family admin (UC-02 9h), but that gives no extra view of help requests. Changed: actors, stakeholders, precondition 6, trigger, step 8 note, 9a, new 9f and 9g, E10, BR6, new BR9 and BR10, routes, journey and AI prompt. New Figma screens 3M and 3N; 3E and 3F now show the helper account menu (People I help, Help requests, My account).
+
+> **Changes on 14 Dec 2026 (team consistency fixes):** names in 9c-2 and 9f now match the persona (Mdm Lim and her cousin). Each **Add more** and each quick reply is kept as its own `HelpUpdate` row, so nothing is overwritten. Precondition 2 now points to E2. Section 9 is back in order. The `queued` Notification status is removed. Check-ins are turned off with `checkin_on` in the UC-04 profile. The AI prompt lists all four entities, and there is a new section 13a for Python classes.
 
 > **Changes on 13 Dec 2026:** to match Manas's new Figma screens 3O to 3X. The persona stays Mdm Lim (the screens still show Darren and need updating). New: user can show a **Someone is rushing me** card (9h, 3T); the next helper gets a hand-over summary (9e step 5, 3U); helper and user can **Do it together** with a step list (9i, 3X); a **next-day check-in** in the bot and a **helper nudge** (9j, 3V and 3W); user can say how they feel while waiting (9c). Voice notes stay. Changed: CRUD entities, trigger, 9c, 9e, 9f, new 9h to 9j, A7, E11 and E12, BR11 to BR13, data (`rushed`, `user_feeling`, `HelpStep`, `CheckIn`), routes, AI prompt, open questions, and a new screen map (section 18).
 
@@ -49,7 +49,7 @@ Mdm Lim gets a video call from a man in a uniform who says she must pay a fine. 
 ## 5. Preconditions
 
 1. The user is logged in.
-2. The user has at least one `active` supporter with "Tell them when I tap Ask my helper" turned on (UC-02).
+2. The user has at least one `active` supporter with "Tell them when I tap Ask my helper" turned on (UC-02). If not, the request is not sent and E2 applies.
 3. Each such supporter has a working contact method: a linked Telegram chat or a verified email (UC-02).
 4. The ThinkFirst server is running with the Telegram bot token and Gmail app password set in environment variables, and the APScheduler job is started.
 5. The device has an internet connection (see E1 for offline).
@@ -109,24 +109,31 @@ If the user started in the Telegram bot, steps 2 to 5, 10 and 12 happen as bot m
 ### 9c. Update: user adds information
 1. While status is `open` or `acknowledged`, user taps **Add more** (Figma 3C, 3P; in the bot, 3R).
 2. User records another voice note, picks another option, or types a short note (optional, max 200 characters). User can also tap how they feel: **I'm OK** or **I'm scared**.
-3. System appends it and sends a short follow-up Telegram or email message to the supporter who is handling it. A tap on **I'm scared** is saved as `user_feeling` and shown to the helper.
+3. System saves each addition as a new `HelpUpdate` row (so earlier voice notes and notes are kept), updates `user_note` or `user_feeling` to the latest value, and sends a short follow-up Telegram or email message to the supporter who is handling it. A tap on **I'm scared** is saved as `user_feeling` and shown to the helper.
 
 ### 9c-2. Update: supporter sends a quick reply
 1. After **I'm on it**, the bot shows three quick-reply buttons: **Don't tap the link**, **Don't send any money**, **I'll call you now**. The website inbox shows the same buttons.
 2. Supporter taps one.
-3. System saves it on the HelpRequest and shows it to the user as a large card with a picture, e.g. "Siew Ling says: Don't tap the link." Supporters cannot type free text, so messages stay calm and short (BR3).
+3. System saves it on the HelpRequest and shows it to the user as a large card with a picture, e.g. "[Cousin] says: Don't tap the link." Each quick reply is saved as a `HelpUpdate` row, and `quick_reply` holds the latest one. Supporters cannot type free text, so messages stay calm and short (BR3).
 
 ### 9d. Delete: user cancels a request
 1. While status is `open`, user taps **I'm OK now**.
 2. System sets status `cancelled`, stops any pending escalation, and sends the supporter "Mdm Lim says she is OK now."
 3. User can delete closed requests from their own history; supporter's copy keeps only outcome and time.
 
+### 9e. Background monitoring: escalation job (APScheduler)
+1. Every minute, the job looks for Notifications with status `sent` and no `responded_at` that are more than 10 minutes old, on requests that are still `open` or `escalated`.
+2. For each one, it marks the Notification `no_response` and the HelpRequest `escalated`.
+3. It sends the alert to the next supporter by priority (Telegram, then email), saves a new Notification, and tells the user "Trying [next helper]."
+4. When there is no next supporter, or 30 minutes have passed since the request, it stops and shows the user the fallback in E4.
+5. **Hand-over:** the next helper's alert links to a hand-over page (Figma 3U). It shows, by their role, what happened so far (reason, attached check, who was tried and when), how the user feels (`user_feeling`) and a suggested first line, e.g. "Well done for asking. You did the right thing." So the user does not have to explain again. The helper answers with **I'm on it**, **Can't help now** or **Call her**, as in 9g.
+
 ### 9f. Create and read: user asks for help in the Telegram bot
 1. User taps **Ask my helper** under a bot answer (UC-01 1O) or sends `/help`.
 2. Bot asks "What's wrong?" with four inline buttons: **Someone wants money**, **Someone wants my details**, **Strange message**, **I'm not sure**. The user can also send a voice message.
-3. Bot shows "Send to: Siew Ling?" with **Send** and **Pick someone else** (Learning users skip this; it goes to priority 1).
+3. Bot shows "Send to: [Cousin]?" with **Send** and **Pick someone else** (Learning users skip this; it goes to priority 1).
 4. System creates the HelpRequest and sends the alert as in steps 6 to 9.
-5. Bot replies "I told Siew Ling. Stay calm. Don't send money." and later posts status updates in the same chat: "Siew Ling is coming", the supporter's quick-reply card, "Trying your next helper", and "Done. Siew Ling helped you." (Figma 3M, 3N).
+5. Bot replies "I told [Cousin]. Stay calm. Don't send money." and later posts status updates in the same chat: "[Cousin] is coming", the supporter's quick-reply card, "Trying your next helper", and "Done. [Cousin] helped you." (Figma 3M, 3N).
 6. **I'm OK now** (9d) is an inline button on the bot's message. Cancelling says "No worries. [Cousin] will be told you are safe." The website shows the same kind wording in a pop-up (Figma 3D).
 7. While a request is open, `/help` or **My help request** shows that request (reason, time, the helper's quick reply) with **Add more info** and **Cancel request**, instead of starting a new one (BR5, Figma 3R).
 
@@ -152,14 +159,7 @@ If the user started in the Telegram bot, steps 2 to 5, 10 and 12 happen as bot m
 2. System saves the answer as a `CheckIn`. If the answer is **Still worried**, the bot says "I will let [helper] know you are still worried" and tells the helper who handled the request.
 3. If the user says **Still worried** on two check-ins in a row, the helper gets a nudge (Figma 3W): "[Name] said still worried twice. Maybe give her a quick call." with **I'll call her**, **Not now** and **She is okay**.
 4. If the helper taps **Not now**, the bot reminds them once more at 6pm. There is no further reminder.
-5. Check-ins stop after the user answers **I feel good**, or after 3 days. The user can turn check-ins off in their profile (UC-04).
-
-### 9e. Background monitoring: escalation job (APScheduler)
-1. Every minute, the job looks for Notifications with status `sent` and no `responded_at` that are more than 10 minutes old, on requests that are still `open` or `escalated`.
-2. For each one, it marks the Notification `no_response` and the HelpRequest `escalated`.
-3. It sends the alert to the next supporter by priority (Telegram, then email), saves a new Notification, and tells the user "Trying [next helper]."
-4. When there is no next supporter, or 30 minutes have passed since the request, it stops and shows the user the fallback in E4.
-5. **Hand-over:** the next helper's alert links to a hand-over page (Figma 3U). It shows, by their role, what happened so far (reason, attached check, who was tried and when), how the user feels (`user_feeling`) and a suggested first line, e.g. "Well done for asking. You did the right thing." So the user does not have to explain again. The helper answers with **I'm on it**, **Can't help now** or **Call her**, as in 9g.
+5. Check-ins stop after the user answers **I feel good**, or after 3 days. The user can turn check-ins off in their profile (`checkin_on`, UC-04).
 
 ## 10. Alternate flows
 
@@ -237,7 +237,7 @@ If the user started in the Telegram bot, steps 2 to 5, 10 and 12 happen as bot m
 | supporter_id | int, FK → Supporter | |
 | channel | enum | telegram, email |
 | sent_at | datetime | Used by the escalation job for the 10-minute check |
-| status | enum | queued, sent, failed, acknowledged, declined, no_response |
+| status | enum | sent, failed, acknowledged, declined, no_response |
 | responded_at | datetime, nullable | Set when the supporter taps I'm on it or Can't help now |
 
 **HelpStep** (9i, Do it together)
@@ -260,6 +260,28 @@ If the user started in the Telegram bot, steps 2 to 5, 10 and 12 happen as bot m
 | answer | enum, nullable | good, bit_worried, still_worried |
 | helper_told_at | datetime, nullable | Set when the helper is told "still worried" |
 | nudge_sent_at | datetime, nullable | Set when the helper nudge (9j step 3) goes out |
+
+**HelpUpdate** (9c and 9c-2: every addition, kept in order)
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| id | int, PK | |
+| help_request_id | int, FK → HelpRequest | |
+| author | enum | user, supporter |
+| kind | enum | voice, note, reason, feeling, quick_reply |
+| value | varchar(200) | The note text, reason, feeling or quick reply code, or the voice file path (max 30 s) |
+| created_at | datetime | |
+
+## 13a. Python classes
+
+| Class | Kind | What it does |
+| --- | --- | --- |
+| `HelpRequest` | Model class (SQLite table) | One help request (section 13). Methods: `acknowledge(supporter)`, `add_update(author, kind, value)`, `cancel()`, `close(outcome, note)` and `escalate()` (moves to the next supporter by priority, 9e) |
+| `AlertSender` | Base class | Defines `send(supporter, alert) -> Notification`. Builds the alert text for the supporter's role (BR2) |
+| `TelegramSender(AlertSender)` | Subclass | Sends with Bot API `sendMessage` and inline buttons, and `sendVoice` if the user attached a voice note |
+| `EmailSender(AlertSender)` | Subclass | Sends the same alert by Gmail SMTP with signed one-click links. Used when Telegram is not linked or fails (E3) |
+| `EscalationJob` | Class | The APScheduler job that runs every minute (9e): finds unanswered Notifications older than 10 minutes and calls `escalate()` |
+| `CheckInJob` | Class | The daily 10am job (9j): sends check-ins and nudges, within the limits in BR13 |
 
 ## 14. Flask routes
 
@@ -305,7 +327,7 @@ If the user started in the Telegram bot, steps 2 to 5, 10 and 12 happen as bot m
 
 ```text
 ROLE: You are helping build a Flask web app called ThinkFirst for persons with intellectual disabilities (PWIDs) in Singapore.
-FEATURE: UC-03 Help requests and alerts (CRUD on HelpRequest and Notification), with off-site alerts and background escalation.
+FEATURE: UC-03 Help requests and alerts (CRUD on HelpRequest, Notification, HelpStep and CheckIn, with HelpUpdate for additions), with off-site alerts and background escalation.
 USERS: Mdm Lim, 45, support level "Learning", reads little English, recognises faces and icons. Her cousin is her priority-1 trusted supporter with his own helper account; he is away from a computer most of the day but can log in to the website in the evening.
 GOAL: One-tap help request with picture reasons and optional voice note; calm alert to the right supporter on Telegram (email backup); supporter replies with buttons; escalation to the next supporter if no reply in 10 minutes.
 SERVICES (free only, no SMS): Telegram Bot API (sendMessage with inline keyboard, webhook for button presses), Gmail SMTP with app password (Flask-Mail), APScheduler BackgroundScheduler job every 1 minute.
@@ -325,10 +347,10 @@ CONSTRAINTS:
 - Do it together: helper picks up to 3 preset steps and ticks them during the call; the user's page checks for ticks every 5 seconds.
 - Next-day check-in in the bot (good / a bit worried / still worried) for up to 3 days; "still worried" twice nudges the helper once, plus one 6pm reminder. The user is told first and can turn check-ins off.
 - Secrets (bot token, Gmail app password) come from environment variables.
-DATA MODEL: HelpRequest(id, user_id, reason, voice_note_path, safety_check_id, attach_consent, status, outcome, supporter_note, quick_reply, handled_by, rushed, user_note, user_feeling, created_at, updated_at); Notification(id, help_request_id, supporter_id, channel, sent_at, status, responded_at); HelpStep(id, help_request_id, step, position, ticked_at); CheckIn(id, help_request_id, asked_at, answer, helper_told_at, nudge_sent_at). Supporter has role, contact_method, email, telegram_chat_id (UC-02).
+DATA MODEL: HelpRequest(id, user_id, reason, voice_note_path, safety_check_id, attach_consent, status, outcome, supporter_note, quick_reply, handled_by, rushed, user_note, user_feeling, created_at, updated_at); Notification(id, help_request_id, supporter_id, channel, sent_at, status, responded_at); HelpStep(id, help_request_id, step, position, ticked_at); CheckIn(id, help_request_id, asked_at, answer, helper_told_at, nudge_sent_at); HelpUpdate(id, help_request_id, author, kind, value, created_at). Supporter has role, contact_method and email (UC-02); the supporter's telegram_chat_id is on their User (UC-04).
 ROUTES: GET /help/new, POST /help, GET /help, GET /help/<id>, POST /help/<id>/add, POST /help/<id>/cancel, GET /supporter/requests, GET /supporter/requests/<id>, POST /supporter/requests/<id>/ack, POST /supporter/requests/<id>/handle, POST /supporter/requests/<id>/reply, GET /help/rushed, POST /help/rushed, GET /help/<id>/together, GET /help/<id>/together.json, GET /supporter/requests/<id>/handover, POST /supporter/requests/<id>/steps, POST /supporter/requests/<id>/steps/<step_id>/tick, POST /telegram/webhook, GET /n/<token>/ack, GET /n/<token>/decline.
 FLOWS: Follow main flow 1-12, sections 9a-9j (including 9c-2 quick replies), alternate flows A1-A7 and exception flows E1-E12 from this document.
-OUTPUT WANTED: Low-fidelity mobile wireframes (390 x 844) for the website and mock-ups of the supporter's Telegram chat, one screen per step, labelled 3A, 3B, and so on: (1) home with the big red Help button and the helper's photo (Learning level); (2) "What's wrong?" with 4 picture options and Record voice; (3) Send to [photo] with the attach toggle; (4) "Your helper has been told" with the Call button; (5) the supporter's Telegram alert with I'm on it / Can't help now / Call her; (6) quick-reply buttons and the user's "Siew Ling says" card; (7) user's request status (waiting, helper coming, done); (8) supporter inbox and Mark handled with outcome; (9) "Trying your next helper"; (10) the 30-minute fallback with 1799; (11) error screens for E1, E2 and E5; (12) the user's Ask my helper flow inside the Telegram bot; (13) the helper's Help requests page and one request on the website; (14) the Someone is rushing me card; (15) the next helper's hand-over page; (16) Do it together; (17) the next-day check-in and the helper nudge in Telegram. Use faces and icons instead of names where possible, calm colours (no flashing red text), and large tap targets. After the screens, list which step or flow ID each screen covers.
+OUTPUT WANTED: Low-fidelity mobile wireframes (390 x 844) for the website and mock-ups of the supporter's Telegram chat, one screen per step, labelled 3A, 3B, and so on: (1) home with the big red Help button and the helper's photo (Learning level); (2) "What's wrong?" with 4 picture options and Record voice; (3) Send to [photo] with the attach toggle; (4) "Your helper has been told" with the Call button; (5) the supporter's Telegram alert with I'm on it / Can't help now / Call her; (6) quick-reply buttons and the user's "[Cousin] says" card; (7) user's request status (waiting, helper coming, done); (8) supporter inbox and Mark handled with outcome; (9) "Trying your next helper"; (10) the 30-minute fallback with 1799; (11) error screens for E1, E2 and E5; (12) the user's Ask my helper flow inside the Telegram bot; (13) the helper's Help requests page and one request on the website; (14) the Someone is rushing me card; (15) the next helper's hand-over page; (16) Do it together; (17) the next-day check-in and the helper nudge in Telegram. Use faces and icons instead of names where possible, calm colours (no flashing red text), and large tap targets. After the screens, list which step or flow ID each screen covers.
 ```
 
 ## 17. Open questions for MINDS (15 Jan)
